@@ -31,8 +31,9 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
 
-  // Seed: crear usuario admin inicial si no existe
+ // Seed: crear usuarios iniciales si no existen
   const userRepo = app.get(getRepositoryToken(User));
+
   const adminExists = await userRepo.findOneBy({ username: 'admin' });
   if (!adminExists) {
     const hashed = await bcrypt.hash('admin1234', 10);
@@ -43,7 +44,33 @@ async function bootstrap() {
       role: Role.ADMIN,
     });
     await userRepo.save(admin);
-    console.log('✅ Usuario admin creado: username=admin, password=admin1234');
+    console.log('Usuario admin creado');
+  }
+
+  const devExists = await userRepo.findOneBy({ username: 'developer' });
+  if (!devExists) {
+    const hashed = await bcrypt.hash('developer1234', 10);
+    const dev = userRepo.create({
+      nombre: 'Developer',
+      username: 'developer',
+      password: hashed,
+      role: Role.DEVELOPER,
+    });
+    await userRepo.save(dev);
+    console.log(' Usuario developer creado');
+  }
+
+  const userExists = await userRepo.findOneBy({ username: 'user' });
+  if (!userExists) {
+    const hashed = await bcrypt.hash('user1234', 10);
+    const user = userRepo.create({
+      nombre: 'Usuario Normal',
+      username: 'user',
+      password: hashed,
+      role: Role.USER,
+    });
+    await userRepo.save(user);
+    console.log('Usuario user creado');
   }
 
   const port = process.env.PORT || 3000;
